@@ -117,7 +117,7 @@ app.get('/api/items/:id', async (req, res) => {
 
 app.post('/api/items', async (req, res) => {
   try {
-    const { name, location, note, image, imageUrl, thumb, device } = req.body || {}
+    const { name, location, note, image, imageUrl, thumb, device, category, tags } = req.body || {}
     if (!name || !location) {
       return res.status(400).json({ message: '名称和位置必填' })
     }
@@ -132,6 +132,8 @@ app.post('/api/items', async (req, res) => {
       imageUrl: imageUrl || '',
       thumb: thumb || '',
       device: deviceValue,
+      category: category || '',
+      tags: Array.isArray(tags) ? tags : [],
       createdAt: new Date().toISOString()
     }
     items.push(newItem)
@@ -144,7 +146,7 @@ app.post('/api/items', async (req, res) => {
 
 app.put('/api/items/:id', async (req, res) => {
   try {
-    const { name, location, note, image, imageUrl, thumb, device } = req.body || {}
+    const { name, location, note, image, imageUrl, thumb, device, category, tags } = req.body || {}
     const items = await loadData()
     const index = items.findIndex(i => i.id === req.params.id)
     if (index === -1) return res.status(404).json({ message: '未找到' })
@@ -161,6 +163,8 @@ app.put('/api/items/:id', async (req, res) => {
       imageUrl: imageUrl ?? items[index].imageUrl,
       thumb: thumb ?? items[index].thumb,
       device: deviceValue,
+      category: category ?? items[index].category ?? '',
+      tags: tags !== undefined ? (Array.isArray(tags) ? tags : []) : (items[index].tags || []),
       updatedAt: new Date().toISOString()
     }
     items[index] = updated
